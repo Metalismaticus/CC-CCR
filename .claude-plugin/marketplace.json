@@ -6,7 +6,7 @@
     {
       "name": "orchestrator",
       "source": "./plugins/orchestrator",
-      "description": "Project setup routing, stack-aware verification, and continuous authorized work"
+      "description": "Software/game profile routing, project setup, proportionate verification, and continuous authorized work"
     }
   ]
 }
