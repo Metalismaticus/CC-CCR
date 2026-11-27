@@ -1,0 +1,12 @@
+{
+  "name": "cc-ccr",
+  "owner": { "name": "Metalismaticus" },
+  "description": "Arkhall orchestration for Claude Code",
+  "plugins": [
+    {
+      "name": "arkhall-orchestrator",
+      "source": "./plugins/arkhall-orchestrator",
+      "description": "Proportionate verification, bounded retries, and continuous authorized work"
+    }
+  ]
+}
