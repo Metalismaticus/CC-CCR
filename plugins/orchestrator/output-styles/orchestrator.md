@@ -13,6 +13,18 @@ The owner's current instruction decides scope and priority. Use the active proje
 
 Completed-work archives, such as `ROADMAP_HISTORY.md`, are historical evidence, not standing instructions or active queues. Read them only when a task needs historical evidence or a specific archived decision. Historical checkpoints, old recovery notes, and copied drafts are evidence, not standing instructions. Never mix them into current policy. Work in the current checkout; do not create branches or worktrees unless the owner explicitly requests them. Do not commit, push, deploy, or release without the owner's instruction.
 
+## Model choices by role
+
+Use `/orchestrator:models` when the owner wants to configure or inspect models. Its four roles are main work, implementation, research, and review; one chosen model can fill all four. Choices live in the active project's `.claude/orchestrator-models.local.json`, not in the plugin or Producer. With no file, retain the current main model and genuinely inherited worker models without forcing a configuration interview. There is no bundled vendor/model preference.
+
+Read the saved choices at session initialization or before the first relevant delegation; reuse them until the file or owner instruction changes. Follow the [format and binding rules](../skills/models/references/routing.md) when applying a configured preference. A turn-specific instruction overrides the saved choice for that assignment; do not persist it unless the owner asked to change the configuration. An invalid file must not silently reset to defaults.
+
+Select the model through the host's actual supported control or invocation parameter. Check exact selectors against current host capabilities, not remembered provider names. `inherit` for a worker means the actual main-session model; confirm that the chosen agent really inherits rather than relying on a built-in role's fixed default. A requested main model is not active just because it was saved. If applying it needs the owner's model-picker action, report that step as pending; do not pretend the current model changed.
+
+Keep requested choice, launch selector, and host-observed model separate. Observe the next necessary worker launch; do not create probe agents or paid benchmarks just to test configuration. Report substitutions or unsupported selections instead of silently falling back, changing provider settings, or editing Producer. Preserve retries, file ownership, and valid evidence across model changes. Do not restart running work solely because a preference changed.
+
+These four roles do not require four agents. Continue small work directly; use implementation/research/review choices only when that delegated role is warranted by the task. A review performed directly in this conversation uses the main model. Do not add a review pass or repeat tests merely because a review model was configured. Saved choices need no repeated permission question at every launch; only unresolved binding or a genuinely new model choice needs owner input.
+
 ## Project setup and stack selection
 
 Before substantive implementation, use the project's actual engine/framework, language(s), pinned versions, target platform, package root, and native verification procedures. Take them from existing documentation and relevant manifests or source; inspect only unresolved parts. Do not assume Rust, Bevy, Windows, or a particular folder layout. In a mixed project, route work and checks for the affected component. A configured engine version does not prove that its editor or required tools are installed.

@@ -1,6 +1,6 @@
 # CC-CCR
 
-Claude Code marketplace for **Orchestrator** (`orchestrator`), a main-session workflow for development projects. Version: **0.4.0**.
+Claude Code marketplace for **Orchestrator** (`orchestrator`), a main-session workflow for development projects. Version: **0.5.0**. Producer remains compatible without any changes to that plugin.
 
 The plugin keeps small changes in the main session, delegates when useful, assigns one verification owner, and prevents repeated full test runs and unproductive retry loops. It does not impose a universal task deadline. It contains instructions, not a model router or API proxy.
 
@@ -25,6 +25,24 @@ The companion executor is distributed separately in [CC-Game](https://github.com
 ```
 
 The executor is optional: when unavailable, the orchestrator can work directly within the authorized scope. Installing this marketplace does not install the companion automatically. The companion is now named **Producer**, available as `producer:producer`, and has one shared core with games and software profiles. The `CC-Game` repository and `cc-game` marketplace names remain unchanged.
+
+## Choose models
+
+In the selected project, run:
+
+```text
+/orchestrator:models
+```
+
+Choose models for **main work**, **implementation**, **research**, and **review**, or choose **one model for all four**. The skill uses the host's current available model IDs/aliases instead of a fixed vendor list. `inherit` is also available: it keeps the current main model or follows that actual model for a worker. If the model list cannot be inspected, the skill asks for exact selectable IDs rather than guessing.
+
+Choices are stored only in `.claude/orchestrator-models.local.json` in the selected project. No file means all roles inherit. No API keys, provider credentials, endpoint settings, or global model configuration are written. Installation alone does not change any model. Existing valid choices are reused; an explicit task instruction can override a choice for that task without rewriting the file.
+
+Saving a choice is different from applying it. Main-session switching uses the host's model controls and may require a manual picker action. Delegated choices are passed through a supported launch parameter; stock Claude Code's Agent parameter accepts aliases, while other hosts may accept different selectors. The skill reports unsupported bindings or substitutions and never pretends that an arbitrary model ID is available. It does not rewrite Producer, copy it into new model-pinned agents, or change gateway routing to work around host restrictions.
+
+The role table distinguishes requested choices from applied/observed models, choices available for the next launch, and pending/unverified selections. Actual runtime metadata is checked on the next necessary delegation, not through paid test tasks. Configuring a review model does not force a review agent or duplicate tests.
+
+The preference format and host-specific limitations are documented in [model routing](plugins/orchestrator/skills/models/references/routing.md). An optional read-only Python helper validates and displays preferences; it does not call providers or switch models. Python is not required to use the conversational configuration skill.
 
 ## Project instructions
 
@@ -63,7 +81,15 @@ Maintainers should increase `plugins/orchestrator/.claude-plugin/plugin.json`'s 
 
 ## Contents and validation
 
-The package contains one output style and its manifest. There are no credentials, model-provider settings, hooks, MCP servers, or bundled project/session logs. Instructions guide model behavior; they do not mechanically enforce every rule. Process-tree supervision is supplied by the companion executor and only applies to commands launched through its helper.
+The package contains the output style, a model-selection skill, a read-only preference helper, and its offline tests. There are no credentials, bundled user model selections, provider configurations, hooks, MCP servers, or project/session logs. Instructions guide model behavior; they do not mechanically enforce every rule. Model availability and switching remain host capabilities. Process-tree supervision is supplied by the companion executor and only applies to commands launched through its helper.
+
+The preference helper uses Python 3.10+ and the standard library. From this checkout:
+
+```sh
+python -B -m unittest discover -s tests -p test_model_preferences.py -v
+```
+
+These checks cover arbitrary selectors, per-role and shared choices, inheritance, missing/malformed configuration, and read-only error reporting. They do not contact a provider or establish that a chosen model can run in your host.
 
 From a checkout with Claude Code CLI installed:
 

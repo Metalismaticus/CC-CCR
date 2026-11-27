@@ -6,7 +6,7 @@
     {
       "name": "orchestrator",
       "source": "./plugins/orchestrator",
-      "description": "Software/game profile routing, project setup, proportionate verification, and continuous authorized work"
+      "description": "Configurable models by role, software/game task routing, and proportionate verification"
     }
   ]
 }
