@@ -1,6 +1,6 @@
 # CC-CCR
 
-Claude Code marketplace for **Orchestrator** (`orchestrator`), a main-session workflow for development projects. Version: **0.2.0**.
+Claude Code marketplace for **Orchestrator** (`orchestrator`), a main-session workflow for development projects. Version: **0.3.0**.
 
 The plugin keeps small changes in the main session, delegates when useful, assigns one verification owner, and prevents repeated full test runs and unproductive retry loops. It does not impose a universal task deadline. It contains instructions, not a model router or API proxy.
 
@@ -31,6 +31,10 @@ The executor is optional: when unavailable, the orchestrator can work directly w
 Keep project documentation, acceptance criteria, build commands, and relevant constraints. Review active `CLAUDE.md` and legacy agent profiles for conflicting workflow rules, such as a full gate after every edit, mandatory delegation for every change, or fixed model routing. Installation does not rewrite these files. Preserve context-management settings you maintain separately.
 
 The style follows the active project's documentation locations rather than requiring a particular game's layout. Project documentation and game code are not included here.
+
+For new or undocumented game projects, the orchestrator uses the companion plugin's `/game-producer:setup` workflow in the main conversation. It first inspects existing files, asks for missing materials or decisions, and creates minimal documentation from confirmed facts. If no documents exist, the user can describe the intent instead of preparing files in advance. Existing answers and documents are reused. Routine fixes with enough context do not require onboarding, and setup adds no routine approval gate before already authorized implementation.
+
+The project determines the engine, languages, versions, and verification tools. Neither Rust/Bevy nor Windows is assumed. When the companion setup skill is unavailable, the orchestrator can perform the compact intake directly. Setup does not imply that an engine is installed or that a build has passed. Installation alone does not create project documents.
 
 If you previously installed this plugin from a local marketplace, disable that copy when switching to this one so that the same role is not loaded twice.
 

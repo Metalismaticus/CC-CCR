@@ -6,7 +6,7 @@
     {
       "name": "orchestrator",
       "source": "./plugins/orchestrator",
-      "description": "Proportionate verification, bounded retries, and continuous authorized work"
+      "description": "Project setup routing, stack-aware verification, and continuous authorized work"
     }
   ]
 }
