@@ -1,6 +1,6 @@
 # CC-CCR
 
-Claude Code marketplace for `arkhall-orchestrator`, an Arkhall-oriented main-session workflow. Version: **0.1.0**.
+Claude Code marketplace for **Orchestrator** (`orchestrator`), a main-session workflow for development projects. Version: **0.2.0**.
 
 The plugin keeps small changes in the main session, delegates when useful, assigns one verification owner, and prevents repeated full test runs and unproductive retry loops. It does not impose a universal task deadline. It contains instructions, not a model router or API proxy.
 
@@ -10,7 +10,7 @@ Open Claude Code in the intended project and run these commands separately:
 
 ```text
 /plugin marketplace add Metalismaticus/CC-CCR
-/plugin install arkhall-orchestrator@cc-ccr
+/plugin install orchestrator@cc-ccr
 ```
 
 Choose **local** (only you in this project) or **project** scope. Avoid user scope unless you want these rules in every project. Reload plugins if prompted, then start a new session and confirm the plugin is enabled in `/plugin`.
@@ -21,7 +21,7 @@ The companion executor is distributed separately in [CC-Game](https://github.com
 
 ```text
 /plugin marketplace add Metalismaticus/CC-Game
-/plugin install arkhall-game-producer@cc-game
+/plugin install game-producer@cc-game
 ```
 
 The executor is optional: when unavailable, the orchestrator can work directly within the authorized scope. Installing this marketplace does not install the companion automatically.
@@ -30,9 +30,13 @@ The executor is optional: when unavailable, the orchestrator can work directly w
 
 Keep project documentation, acceptance criteria, build commands, and relevant constraints. Review active `CLAUDE.md` and legacy agent profiles for conflicting workflow rules, such as a full gate after every edit, mandatory delegation for every change, or fixed model routing. Installation does not rewrite these files. Preserve context-management settings you maintain separately.
 
-The style references conventional Arkhall documentation paths such as `docs/ROADMAP.md`. For another project, adapt those references. Project documentation and game code are not included here.
+The style follows the active project's documentation locations rather than requiring a particular game's layout. Project documentation and game code are not included here.
 
 If you previously installed this plugin from a local marketplace, disable that copy when switching to this one so that the same role is not loaded twice.
+
+### Migration from 0.1.0
+
+Version 0.2.0 replaces the old project-specific plugin identifier with `orchestrator`. Refresh the `cc-ccr` marketplace, remove or disable the previous plugin in the Installed tab, and install `orchestrator@cc-ccr` at the same project scope. This is a one-time reinstall because plugin identifiers changed. Subsequent updates keep the new name. Start a new session after migrating both plugins.
 
 ## Updates
 
@@ -42,10 +46,10 @@ With the standalone Claude Code CLI, use:
 
 ```sh
 claude plugin marketplace update cc-ccr
-claude plugin update arkhall-orchestrator@cc-ccr
+claude plugin update orchestrator@cc-ccr
 ```
 
-Maintainers should increase `plugins/arkhall-orchestrator/.claude-plugin/plugin.json`'s version whenever publishing a changed plugin. Keep the plugin and marketplace names stable. Edit this repository, not the installed plugin cache.
+Maintainers should increase `plugins/orchestrator/.claude-plugin/plugin.json`'s version whenever publishing a changed plugin. Keep the new plugin and marketplace names stable. Edit this repository, not the installed plugin cache.
 
 ## Contents and validation
 
@@ -55,7 +59,7 @@ From a checkout with Claude Code CLI installed:
 
 ```sh
 claude plugin validate . --strict
-claude plugin validate ./plugins/arkhall-orchestrator --strict
+claude plugin validate ./plugins/orchestrator --strict
 ```
 
 References: [plugin installation and updates](https://code.claude.com/docs/en/plugins/install), [output styles](https://code.claude.com/docs/en/output-styles).
