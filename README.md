@@ -1,10 +1,12 @@
 # CC-CCR
 
-Claude Code marketplace for **Orchestrator** (`orchestrator`), a main-session workflow for development projects. Version: **0.7.0**. Existing Producer installations remain compatible.
+Claude Code marketplace for **Orchestrator** (`orchestrator`), a main-session workflow for development projects. Version: **0.7.1**. Existing Producer installations remain compatible.
 
 The plugin keeps small changes in the main session, delegates when useful, assigns one verification owner, and prevents repeated full test runs and unproductive retry loops. It does not impose a universal task deadline. Its native mod applies model preferences through the host and existing CCR installation; it is not an API proxy.
 
 Version 0.7.0 adds friendly names from the active **CCR** model list and applies exact routes to newly launched workers. The native **Models** panel saves shared defaults without calling a model. Existing project overrides keep priority. The companion Producer is unchanged.
+
+Version 0.7.1 makes the form compact, highlights Save, handles its press directly, and keeps a visible saving/success/error status. A successful write no longer depends on re-opening the model catalog. Offline interaction tests also run on the Desktop-bundled engine 2.1.330. Its newer strict TypeScript diagnostics still report existing untyped JavaScript interfaces and test fixtures; ordinary validation and runtime tests pass.
 
 ## Install
 

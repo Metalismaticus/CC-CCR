@@ -7,6 +7,29 @@ let draft = null
 let error = ''
 let lastContext = ''
 let assignmentStatus = ''
+let saving = false
+
+async function persist($) {
+  if (!draft || saving) return
+  const selected = draft
+  saving = true
+  selected.message = 'Сохраняю…'
+  $.ui.invalidate('ui.render')
+  try {
+    const config = await save($, selected)
+    // Keep the same draft: re-opening the catalog can hide a successful write behind a read error.
+    if (selected.scope === 'global') selected.globalOriginal = JSON.stringify(config)
+    else { selected.original = JSON.stringify(config, null, 2) + '\n'; selected.hasProject = true }
+    selected.message = selected.scope === 'global'
+      ? 'Сохранено для всех проектов.' + (selected.hasProject ? ' Здесь действуют настройки проекта.' : '')
+      : 'Сохранено для этого проекта.'
+  } catch (failure) {
+    selected.message = 'Не сохранено: ' + (failure instanceof Error ? failure.message : 'ошибка записи настроек.')
+  } finally {
+    saving = false
+    $.ui.invalidate('ui.render')
+  }
+}
 
 async function open($, scope = 'global') {
   try { draft = await editor($, scope); error = '' }
@@ -20,6 +43,10 @@ async function handleCommand($) {
 }
 
 export function register(on) {
+  on('ui.press', { element: 'orchestrator-save' }, async ($, e) => {
+    await persist($)
+    return { element: e.element }
+  })
   on('agent.spawn', async ($, e, next) => {
     if (e.resume) return next(e)
     const settings = await effective($)
@@ -85,15 +112,6 @@ export function register(on) {
     </Box>
     const selected = draft
     const choose = (role, value) => { selected.config.roles[role] = value; selected.message = ''; redraw() }
-    const persist = async () => {
-      try {
-        await save($, selected)
-        const scope = selected.scope
-        await open($, scope)
-        if (draft) draft.message = scope === 'global' ? 'Сохранено для всех проектов на этом компьютере.' : 'Сохранено только для этого проекта.'
-      } catch (failure) { selected.message = failure.message }
-      redraw()
-    }
     const values = [...new Set(['inherit', ...selected.offered, ...Object.values(selected.config.roles)])]
     let customValue = '__enter_selector__'
     while (values.includes(customValue)) customValue += '_'
@@ -101,14 +119,11 @@ export function register(on) {
       .map(value => ({ value, label: value === 'inherit' ? 'Текущая модель чата (inherit)' :
         selected.ccrRows.find(row => row.value === value)?.label ?? decodeRoute(value) ?? value }))
     options.push({ value: customValue, label: 'Указать другой ID / алиас…' })
-    return <Box flexDirection="column" gap={1}>
-      <Text bold>Модели Orchestrator</Text>
+    return <Box flexDirection="column">
       <Select key="orchestrator-scope" label="Сохранить для" value={selected.scope}
         options={[{ value: 'global', label: 'Всех проектов' }, { value: 'project', label: 'Только этого проекта' }]}
         onSelect={scope => open($, scope)} />
-      <Text>Сейчас в чате: {decodeRoute(selected.current) ?? selected.current}</Text>
-      {selected.ccrRows.length > 0 && <Text>Модели активного профиля CCR</Text>}
-      {selected.hasProject && <Text color="warning">В этом проекте есть отдельные настройки: они важнее общих.</Text>}
+      {selected.hasProject && <Text color="warning">Настройки проекта важнее общих.</Text>}
       {selected.offered.length === 0 && <Text dimColor>Приложение не предоставило список моделей. Укажите нужные ID / алиасы один раз.</Text>}
       {ROLES.map((role, index) => <Box key={role} flexDirection="column">
         <Select key={'model-' + role} label={LABELS[index]} value={selected.custom[role] ? customValue : selected.config.roles[role]}
@@ -120,17 +135,17 @@ export function register(on) {
         {selected.custom[role] && <Input key={'id-' + role} label="ID / алиас" value={selected.config.roles[role]}
           onInput={value => choose(role, value)} onSubmit={value => choose(role, value)} />}
       </Box>)}
-      <Text dimColor>Модель CCR для помощника назначает плагин при новом запуске. Основную модель переключает меню приложения.</Text>
-      {assignmentStatus && <Text dimColor>{assignmentStatus}</Text>}
+      <Text dimColor>Основную модель переключает меню чата.</Text>
       <Box flexDirection="row" gap={1}>
         <Button key="orchestrator-all" label="Основную для всех" onPress={() => {
           for (const role of ROLES) selected.config.roles[role] = selected.config.roles.main
           selected.custom = {}; redraw()
         }} />
-        <Button key="orchestrator-save" label="Сохранить" onPress={persist} />
+        <Button key="orchestrator-save" variant="primary" label={saving ? 'Сохраняю…' : 'Сохранить'} onPress={() => persist($)} />
         <Button key="orchestrator-cancel" label="Закрыть без сохранения" onPress={close} />
       </Box>
-      {selected.message && <Text>{selected.message}</Text>}
+      <Text key="orchestrator-status">{selected.message || 'Выберите модели и нажмите «Сохранить».'}</Text>
+      {assignmentStatus && <Text dimColor>{assignmentStatus}</Text>}
       {below}
     </Box>
   }).catch(($, e, next) => next(e))

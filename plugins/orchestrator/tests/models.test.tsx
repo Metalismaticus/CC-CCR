@@ -99,6 +99,9 @@ for (const surface of ['desktop', 'terminal', 'vscode'] as const) {
     await ui.input({ key: 'id-implementation', text: 'provider/coder' })
     await ui.press({ key: 'orchestrator-save' })
     expect((await invoke(api => effective(api))).config.roles.implementation).toBe('provider/coder')
+    expect(await ui.find({ type: 'Text', text: /Сохранено для всех проектов/ })).toBeDefined()
+    await ui.press({ key: 'orchestrator-save' })
+    expect(await ui.find({ type: 'Text', text: /Сохранено для всех проектов/ })).toBeDefined()
     expect(state.writes).toBe(0); expect(state.modelCalls).toBe(0)
     await ui.press({ key: 'orchestrator-cancel' }); await ui.unmount()
   })
@@ -111,6 +114,19 @@ test('the namespaced command opens the panel without forwarding a skill to the m
   const result = await $.command.run({ command: 'orchestrator:models', args: '' })
   expect(result.text).toContain('Вызова ИИ нет')
   expect(forwarded).toBe(0); expect(state.modelCalls).toBe(0)
+})
+
+test('a failed native save shows an error and preserves the draft for retry', async ($, on) => {
+  const { stored } = fixture($, on)
+  const ui = await $.ui.mount({ plugin: 'orchestrator', surface: 'desktop', ...BAND })
+  await ui.press({ key: 'orchestrator-open' })
+  const changed = defaults(); changed.roles.review = 'other/review'
+  stored.set(GLOBAL_KEY, changed)
+  await ui.press({ key: 'orchestrator-save' })
+  expect(await ui.find({ type: 'Text', text: /Не сохранено:/ })).toBeDefined()
+  expect(stored.get(GLOBAL_KEY)).toEqual(changed)
+  expect((await ui.find({ key: 'model-review' })).props.value).toBe('inherit')
+  await ui.unmount()
 })
 
 test('preferences are attached once, again after a change or a new chat, never as a model call', async ($, on) => {
