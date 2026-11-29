@@ -1,6 +1,6 @@
 # Native model settings
 
-Orchestrator 0.6.0 adds a native mod to the same plugin. Install at user scope to use it in all local
+Orchestrator includes a native mod with CCR support since 0.7.0. Install at user scope to use it in all local
 projects on this computer. No separate plugin, service, provider request, or per-chat setup is needed.
 Tested with Claude Code 2.1.316's native mod validator and offline UI harness.
 
@@ -12,9 +12,9 @@ Tested with Claude Code 2.1.316's native mod validator and offline UI harness.
 - Closing without saving discards the draft. A saved choice is a preference, not runtime verification.
 - The main model still uses the host's picker. `inherit` keeps following that actual model.
 
-Dropdowns reuse model options exposed by the host's model configuration row, when available, and saved
-selectors. Without a catalog, the form says so and accepts an exact ID/alias entered once. It does not guess
-gateway mappings or assume a main-model catalog establishes worker availability. No vendor list is built in.
+Dropdowns show friendly CCR labels from effective host settings or the applied Desktop profile when it
+contains the current CCR route. Saved values are exact gateway IDs. Otherwise host options and manual
+selectors remain available. No vendor list is built in, and unknown CCR IDs are refused before launch.
 Bind and verify on necessary work as described in [routing](routing.md), never by launching paid probes.
 
 ## Persistence and priority

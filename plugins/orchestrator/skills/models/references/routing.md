@@ -58,10 +58,12 @@ application remains unverified.
 2. Apply the main choice through supported host controls; if owner picker action is needed, keep it pending.
    Do not execute chat slash commands in a shell, claim a preference edit changed inference, or silently alter
    global defaults.
-3. For workers, use a supported per-invocation selector. Do not pass full IDs to alias-only parameters. An
-   existing host mapping is usable only with an established target; otherwise request a usable selector and
-   mark the binding pending/unsupported. Do not edit Producer, global environment, provider routes, or managed
-   restrictions to force it.
+3. With the native mod active, start delegated prompts with `[orchestrator-role: implementation]`,
+   `[orchestrator-role: research]`, or `[orchestrator-role: review]`. The `agent.spawn` hook applies the saved
+   selector, including full CCR IDs; omit the LLM tool's alias-only model argument. For an explicit owner
+   task override only, add `[orchestrator-model: exact-selector]` on the next line. Never invent an override.
+   Without mods, use supported host selectors and mark unsupported bindings pending. Do not edit Producer,
+   environment variables, or provider routes to force a choice.
 4. Omit overrides for `inherit` only when definition and host behavior actually inherit. Built-in roles may
    have their own defaults. Main-session review uses the main model, not the worker review preference.
 5. Check host startup/task metadata on the next necessary launch. Forced settings, allowlists, capacity
@@ -72,10 +74,30 @@ application remains unverified.
 
 ## Claude Code
 
-Stock Claude Code's Agent override accepts aliases; subagent definitions can support full model IDs. Producer
-has `model: inherit`, so a supported invocation override can select another model without editing it. Inspect
-the actual host schema and policy rather than hard-coding aliases; custom hosts/gateways may differ.
+The model-facing Agent parameter may accept only aliases. The native mod's `agent.spawn` event supports
+full IDs. Producer remains `model: inherit`; its definition does not need modification. Forks inherit their
+parent, so use a normal new agent for a different model. Resumed agents retain their original assignment.
+
+## CCR adapter
+
+The panel reads the host model list, or the applied Desktop profile's model list when the current CCR route
+belongs to it. Friendly labels map to exact encoded gateway IDs; no hard-coded provider list is shipped.
+The adapter supplies both the full model selector and CCR's documented
+`<CCR-SUBAGENT-MODEL>provider/model</CCR-SUBAGENT-MODEL>` prefix for new workers. Do not add this tag yourself.
+Unknown CCR routes and conflicting tags are refused before launch, without a fallback or probe request.
+`producer:producer` defaults to implementation and `Explore`/`Plan` to research; explicit role markers win.
+Other agent types need a role marker when worker preferences are configured.
+
+The adapter reads only the applied profile, not provider databases, backups or transcripts. The profile may
+also contain secrets: only model IDs/labels are retained; raw configuration must never be logged or copied.
+Saved preferences contain selectors, not credentials. No provider settings are edited.
+
+The panel reports a route as **assigned**, not upstream-verified. A host's returned gateway model ID cannot
+prove which backend answered. Inspect existing task metadata on real work if available; do not introduce
+paid probes, extra agents or transcript logging to claim verification.
 
 References: [main model controls](https://code.claude.com/docs/en/model-config), [subagent
-selection](https://code.claude.com/docs/en/sub-agents#choose-a-model). The preference file is an Orchestrator
+selection](https://code.claude.com/docs/en/sub-agents#choose-a-model), [native mods](https://code.claude.com/docs/en/plugins/mods/reference),
+[CCR routing](https://github.com/musistudio/claude-code-router/blob/main/docs/src/content/docs/en/configuration/routing.md).
+The preference file is an Orchestrator
 convention, not a built-in Claude Code setting.

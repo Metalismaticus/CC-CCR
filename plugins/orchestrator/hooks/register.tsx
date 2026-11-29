@@ -1,10 +1,12 @@
 import { ROLES, LABELS, contextFor } from './preferences.js'
 import { editor, effective, save } from './storage.js'
+import { catalog, decodeRoute, routeSpawn } from './ccr.js'
 
 // Each loaded session owns its draft; only an explicit Save writes shared preferences.
 let draft = null
 let error = ''
 let lastContext = ''
+let assignmentStatus = ''
 
 async function open($, scope = 'global') {
   try { draft = await editor($, scope); error = '' }
@@ -18,13 +20,32 @@ async function handleCommand($) {
 }
 
 export function register(on) {
+  on('agent.spawn', async ($, e, next) => {
+    if (e.resume) return next(e)
+    const settings = await effective($)
+    if (settings.error) return { deny: settings.error }
+    const parentModel = e.parentModel ?? await $.session.model()
+    const ccr = await catalog($, parentModel)
+    const routed = routeSpawn({ ...e, parentModel }, settings.config.roles, ccr.rows)
+    if (routed.deny) return { deny: routed.deny }
+    const result = await next({ ...routed.event, parentModel: e.parentModel })
+    if (routed.target && !result.deny) {
+      assignmentStatus = LABELS[ROLES.indexOf(routed.role)] + ': ' + routed.target.label +
+        ' — маршрут передан CCR; модель ответа ещё не подтверждена.'
+      $.ui.invalidate('ui.render')
+    }
+    return result
+  }).catch(($, e, next) => {
+    if (next.called) throw new Error('Orchestrator: agent launch returned an error; launch was not repeated.')
+    return { deny: 'Orchestrator: model routing could not be verified; no substitute agent was launched.' }
+  })
   on('session.start', async ($, e, next) => {
     await $.command.register({ name: 'orchestrator-models', description: 'Настроить модели без вызова ИИ' })
     return next(e)
   }).catch(($, e, next) => next(e))
 
   on('session.end', ($, e, next) => {
-    draft = null; error = ''; lastContext = ''
+    draft = null; error = ''; lastContext = ''; assignmentStatus = ''
     return next(e)
   })
   on('session.compact', ($, e, next) => { lastContext = ''; return next(e) })
@@ -77,14 +98,16 @@ export function register(on) {
     let customValue = '__enter_selector__'
     while (values.includes(customValue)) customValue += '_'
     const options = values
-      .map(value => ({ value, label: value === 'inherit' ? 'Текущая модель чата (inherit)' : value }))
+      .map(value => ({ value, label: value === 'inherit' ? 'Текущая модель чата (inherit)' :
+        selected.ccrRows.find(row => row.value === value)?.label ?? decodeRoute(value) ?? value }))
     options.push({ value: customValue, label: 'Указать другой ID / алиас…' })
     return <Box flexDirection="column" gap={1}>
       <Text bold>Модели Orchestrator</Text>
       <Select key="orchestrator-scope" label="Сохранить для" value={selected.scope}
         options={[{ value: 'global', label: 'Всех проектов' }, { value: 'project', label: 'Только этого проекта' }]}
         onSelect={scope => open($, scope)} />
-      <Text>Сейчас в чате: {selected.current}</Text>
+      <Text>Сейчас в чате: {decodeRoute(selected.current) ?? selected.current}</Text>
+      {selected.ccrRows.length > 0 && <Text>Модели активного профиля CCR</Text>}
       {selected.hasProject && <Text color="warning">В этом проекте есть отдельные настройки: они важнее общих.</Text>}
       {selected.offered.length === 0 && <Text dimColor>Приложение не предоставило список моделей. Укажите нужные ID / алиасы один раз.</Text>}
       {ROLES.map((role, index) => <Box key={role} flexDirection="column">
@@ -97,7 +120,8 @@ export function register(on) {
         {selected.custom[role] && <Input key={'id-' + role} label="ID / алиас" value={selected.config.roles[role]}
           onInput={value => choose(role, value)} onSubmit={value => choose(role, value)} />}
       </Box>)}
-      <Text dimColor>Сохраняется выбор ролей. Основную модель переключает меню приложения; модель помощника подтверждается при рабочем запуске.</Text>
+      <Text dimColor>Модель CCR для помощника назначает плагин при новом запуске. Основную модель переключает меню приложения.</Text>
+      {assignmentStatus && <Text dimColor>{assignmentStatus}</Text>}
       <Box flexDirection="row" gap={1}>
         <Button key="orchestrator-all" label="Основную для всех" onPress={() => {
           for (const role of ROLES) selected.config.roles[role] = selected.config.roles.main

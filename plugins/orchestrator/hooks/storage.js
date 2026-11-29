@@ -1,4 +1,5 @@
 import { CONFIG_NAME, GLOBAL_KEY, defaults, parse, validate } from './preferences.js'
+import { catalog, decodeRoute, resolveRoute } from './ccr.js'
 
 export async function projectPath($) {
   const root = (await $.session.root()).replace(/[\\/]+$/, '')
@@ -33,6 +34,7 @@ export async function editor($, scope = 'global') {
   const project = original === null ? null : parse(original)
   const global = await globalConfig($)
   const current = await $.session.model()
+  const ccr = await catalog($, current)
   let offered = []
   try {
     const rows = await $.config.list()
@@ -41,12 +43,20 @@ export async function editor($, scope = 'global') {
       .filter(value => typeof value === 'string' && value.length > 0)
   } catch { /* A model catalog is optional; exact selectors can be entered once. */ }
   const config = scope === 'project' ? (project ?? global) : global
+  if (ccr.rows.length) offered = ccr.rows.map(row => row.value)
   return { scope, path, original, globalOriginal: JSON.stringify(global), hasProject: project !== null,
-    config: validate(config), current, offered, message: '', custom: {} }
+    config: validate(config), current, offered, ccrRows: ccr.rows, message: '', custom: {} }
 }
 
 export async function save($, draft) {
   const config = validate(draft.config)
+  if (Object.values(config.roles).some(value => decodeRoute(value))) {
+    const current = await $.session.model()
+    const ccr = await catalog($, current)
+    for (const value of Object.values(config.roles)) {
+      if (decodeRoute(value) && !resolveRoute(value, ccr.rows)) throw new Error('Выбранная модель отсутствует в активном списке CCR. Обновите панель.')
+    }
+  }
   if (await projectPath($) !== draft.path) throw new Error('Проект изменился. Откройте панель заново.')
   if (draft.scope === 'global') {
     const actual = await globalConfig($)

@@ -1,6 +1,6 @@
 {
   "name": "orchestrator",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Project orchestration with native model settings, shared defaults, and proportionate verification",
   "author": {
     "name": "Metalismaticus"

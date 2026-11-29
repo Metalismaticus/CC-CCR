@@ -1,10 +1,10 @@
 # CC-CCR
 
-Claude Code marketplace for **Orchestrator** (`orchestrator`), a main-session workflow for development projects. Version: **0.6.0**. Existing Producer installations remain compatible.
+Claude Code marketplace for **Orchestrator** (`orchestrator`), a main-session workflow for development projects. Version: **0.7.0**. Existing Producer installations remain compatible.
 
-The plugin keeps small changes in the main session, delegates when useful, assigns one verification owner, and prevents repeated full test runs and unproductive retry loops. It does not impose a universal task deadline. It contains instructions, not a model router or API proxy.
+The plugin keeps small changes in the main session, delegates when useful, assigns one verification owner, and prevents repeated full test runs and unproductive retry loops. It does not impose a universal task deadline. Its native mod applies model preferences through the host and existing CCR installation; it is not an API proxy.
 
-Version 0.6.0 adds a native **Models** panel and defaults shared by all local projects on this computer. Opening and saving the form does not call a model. Existing project overrides keep priority. The orchestration policy and companion Producer are unchanged.
+Version 0.7.0 adds friendly names from the active **CCR** model list and applies exact routes to newly launched workers. The native **Models** panel saves shared defaults without calling a model. Existing project overrides keep priority. The companion Producer is unchanged.
 
 ## Install
 
@@ -15,7 +15,7 @@ Open Claude Code in the intended project and run these commands separately:
 /plugin install orchestrator@cc-ccr
 ```
 
-Choose **local** (only you in this project) or **project** scope. Avoid user scope unless you want these rules in every project. Reload plugins if prompted, then start a new session and confirm the plugin is enabled in `/plugin`.
+Choose **user** scope for all your projects, or **local/project** scope for one project. Reload plugins if prompted, then start a new session and confirm the plugin is enabled in `/plugin`.
 
 The output style applies automatically through `force-for-plugin: true`. It retains the standard coding instructions with `keep-coding-instructions: true`. If another enabled plugin also forces an output style, resolve that conflict before use.
 
@@ -36,7 +36,9 @@ Choose main work, implementation, research, and review, or copy the main choice 
 
 Global choices live in the plugin's persistent native store. Priority is explicit task choice > `.claude/orchestrator-models.local.json` > global defaults > inheritance. Existing project files remain complete overrides; the form warns when one applies. No model assignments or workflow rules are copied into CLAUDE.md.
 
-The form uses a model catalog only when the host exposes one. Otherwise it says so and accepts an exact ID/alias once; it does not invent gateway mappings. `inherit` follows the actual current main model. A saved choice is not proof of availability or execution: main-session switching still uses the host picker, and workers use supported selectors verified on necessary work. No probes, credential edits, provider changes, or automatic paid requests.
+For CCR, the form reads effective host settings or the active Desktop profile's model list and displays friendly names. It saves exact gateway IDs. The native launch hook applies the selected ID and CCR's documented subagent routing tag; unknown routes are refused before launch. Without CCR, normal host selectors remain supported. `inherit` follows the actual parent model. Main-session switching still uses the host picker. No probes, credential edits, provider changes, or automatic paid requests.
+
+Worker prompts carry a short role marker supplied by the orchestration instructions. The mod handles routing without editing Producer. Resumed agents keep their original assignment; a fork cannot switch models. The status means **route assigned**, not upstream response verified: a gateway may override routing. Existing task metadata can confirm execution during real work.
 
 The native panel requires mods to be enabled. Without them, the conversational skill and project-file helper remain, but cannot read native global defaults; this limitation must be disclosed. Details: [interface and persistence](plugins/orchestrator/skills/models/references/interface.md), [binding rules](plugins/orchestrator/skills/models/references/routing.md).
 
@@ -79,7 +81,7 @@ Maintainers should increase `plugins/orchestrator/.claude-plugin/plugin.json`'s 
 
 ## Contents and validation
 
-The package contains orchestration instructions, the model-selection skill and native settings mod, a read-only project-file helper, and offline tests. No user choices, credentials, provider configurations, or session logs are bundled. The mod reads its own store and the project's optional preference file; it writes only on Save, performs no network requests, and does not call a model. Binding and availability remain host capabilities.
+The package contains orchestration instructions, the model-selection skill and native settings/CCR mod, a read-only project-file helper, and offline tests. No user choices, credentials, provider configurations, or session logs are bundled. The mod reads its own store, optional project preferences and selected fields from the active model configuration. A Desktop profile can also contain credentials; only model IDs/labels leave the catalog reader, and raw configuration is never logged or persisted. It writes preferences only on Save and performs no network requests or independent inference calls.
 
 Run the native form/storage checks without sign-in or paid model calls:
 
@@ -87,7 +89,7 @@ Run the native form/storage checks without sign-in or paid model calls:
 claude plugin test ./plugins/orchestrator
 ```
 
-They cover global reuse, project priority, cancel/save, stale drafts, malformed settings, native surfaces, command interception, and changed-preference context. They do not establish a provider's actual worker model.
+They cover global reuse, project priority, cancel/save, stale drafts, malformed settings, native surfaces, command interception, CCR discovery, exact route injection and rejection of unknown routes. They do not establish a provider's actual worker model.
 
 The project-file helper does not read the native global store. It uses Python 3.10+ and the standard library. From this checkout:
 

@@ -35,5 +35,8 @@ export function contextFor(settings) {
   return 'Orchestrator saved model preferences (' + settings.source + '): ' +
     JSON.stringify(settings.config.roles) + '. Reuse without a setup interview. Explicit task choices ' +
     'take priority. These are requested selectors, not runtime proof. Follow model binding rules; ' +
-    'inherit follows the actual main model. Never change provider routes or run probe agents.'
+    'inherit follows the actual main model. Native agent.spawn applies saved choices. Start each delegated ' +
+    'prompt with [orchestrator-role: implementation], [orchestrator-role: research], or [orchestrator-role: review]. ' +
+    'Only for an explicit owner task override add [orchestrator-model: exact-selector] after that role marker. ' +
+    'Do not insert CCR tags yourself. Do not use fork for a different model. Never change provider routes or run probe agents.'
 }
