@@ -1,7 +1,9 @@
 {
   "name": "orchestrator",
-  "version": "0.5.1",
-  "description": "Project orchestration with configurable models by role, setup routing, and proportionate verification",
-  "author": { "name": "Metalismaticus" },
+  "version": "0.6.0",
+  "description": "Project orchestration with native model settings, shared defaults, and proportionate verification",
+  "author": {
+    "name": "Metalismaticus"
+  },
   "repository": "https://github.com/Metalismaticus/CC-CCR"
 }

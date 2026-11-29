@@ -21,11 +21,12 @@ missing decisions/access or actions beyond authorization; continue independent w
 
 ## Models and conditional setup
 
-For requested model configuration use `/orchestrator:models`: main work, implementation, research, review, or
-one model for all. Read `.claude/orchestrator-models.local.json` at initialization or before relevant
-delegation, and reuse until changed. No file means retain current main and genuinely inherited workers; an
-invalid file must not silently reset. A task-specific choice overrides saved preferences only for that task
-unless persistence is requested.
+Reuse model preferences without a setup interview in each chat. The native Models button (or empty
+`/orchestrator:models`) saves defaults for all projects without a model call. Priority: explicit task choice,
+then `.claude/orchestrator-models.local.json`, then globals supplied in Orchestrator's context, then inherit.
+Invalid settings must not silently reset. Without native mods, disclose that global defaults cannot be read;
+use only known task/project choices. Read the model skill for conversational changes. Do not put model
+assignments or orchestration rules in CLAUDE.md.
 
 Before applying explicit choices read [binding rules](../skills/models/references/routing.md). Use actual host
 controls/selectors; a saved preference does not switch a model. Keep requested choice, launch selector, and

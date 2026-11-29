@@ -1,6 +1,11 @@
 # Model preferences and runtime binding
 
-## Project-local format
+## Shared defaults and project overrides
+
+The native panel saves global defaults for all projects in the plugin's persistent store. It supplies
+effective choices to the next normal prompt without a separate model call; see [interface](interface.md).
+Explicit task choices win over a complete project override, which wins over globals, then inheritance.
+The following file is optional, only for an exception. Never create one just because a chat is new.
 
 Store `.claude/orchestrator-models.local.json` under the active project root:
 
@@ -25,9 +30,10 @@ endpoint, fallback, provider-routing, or effort fields.
 and review. They do not mandate agents. One model everywhere means the same value in all four fields. Worker
 `inherit` follows the **actual current main model**, not a pending requested main choice.
 
-Read at initialization/before relevant delegation; reuse until changed. A task instruction overrides its role
-choice temporarily unless saving is requested. No file means inheritance; invalid data is an error, not
-permission to reset or substitute. Host/organization restrictions still apply.
+Reuse effective choices before relevant delegation; a task instruction overrides its role temporarily unless
+saving is requested. No project file means use global defaults; only no settings anywhere means inheritance.
+Invalid data is an error, not permission to reset or substitute. Host/organization restrictions still apply.
+Without mods, global storage cannot be inspected by this skill or the Python helper; disclose this limitation.
 
 ## Optional read-only helper
 
@@ -41,7 +47,8 @@ python plugins/orchestrator/scripts/model_preferences.py validate --config .clau
 
 For an installed copy, resolve the script from the plugin root and pass the actual project file with
 `--config`, never the cache as project root. `show`/`select` default on a missing file; `validate` requires
-one. The helper neither discovers nor switches models, contacts providers, or writes files; runtime
+one. The helper only inspects that file, not the native global store. Its missing-file defaults do not report
+effective global choices. It never discovers/switches models, contacts providers, or writes files; runtime
 application remains unverified.
 
 ## Bind through the host

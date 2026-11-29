@@ -1,10 +1,10 @@
 # CC-CCR
 
-Claude Code marketplace for **Orchestrator** (`orchestrator`), a main-session workflow for development projects. Version: **0.5.1**. Existing Producer installations remain compatible.
+Claude Code marketplace for **Orchestrator** (`orchestrator`), a main-session workflow for development projects. Version: **0.6.0**. Existing Producer installations remain compatible.
 
 The plugin keeps small changes in the main session, delegates when useful, assigns one verification owner, and prevents repeated full test runs and unproductive retry loops. It does not impose a universal task deadline. It contains instructions, not a model router or API proxy.
 
-Version 0.5.1 shortens the always-applied output style and the model-selection skill/reference, retaining role choices, runtime binding checks, cumulative limits, and project acceptance requirements. Setup and helper details are read when relevant rather than duplicated in the style. The preference schema and executable helper are unchanged.
+Version 0.6.0 adds a native **Models** panel and defaults shared by all local projects on this computer. Opening and saving the form does not call a model. Existing project overrides keep priority. The orchestration policy and companion Producer are unchanged.
 
 ## Install
 
@@ -28,23 +28,19 @@ The companion executor is distributed separately in [CC-Game](https://github.com
 
 The executor is optional: when unavailable, the orchestrator can work directly within the authorized scope. Installing this marketplace does not install the companion automatically. The companion is now named **Producer**, available as `producer:producer`, and has one shared core with games and software profiles. The `CC-Game` repository and `cc-game` marketplace names remain unchanged.
 
-## Choose models
+## Choose models once
 
-In the selected project, run:
+Install at **user** scope for all local projects. Click **Модели** above the prompt, or run an empty `/orchestrator:models` (also `/orchestrator-models`). With native mods active, this opens a form directly, without a model turn. Tested with Claude Code 2.1.316's validator and offline native UI harness for desktop, terminal, and VS Code; actual provider routing is not proven by those tests.
 
-```text
-/orchestrator:models
-```
+Choose main work, implementation, research, and review, or copy the main choice to all roles. The default scope is **Всех проектов**: save once and reuse across chats/projects. No setup interview or new project file is needed. Use **Только этого проекта** only for an exception. Closing without Save discards the draft.
 
-Choose models for **main work**, **implementation**, **research**, and **review**, or choose **one model for all four**. The skill uses the host's current available model IDs/aliases instead of a fixed vendor list. `inherit` is also available: it keeps the current main model or follows that actual model for a worker. If the model list cannot be inspected, the skill asks for exact selectable IDs rather than guessing.
+Global choices live in the plugin's persistent native store. Priority is explicit task choice > `.claude/orchestrator-models.local.json` > global defaults > inheritance. Existing project files remain complete overrides; the form warns when one applies. No model assignments or workflow rules are copied into CLAUDE.md.
 
-Choices are stored only in `.claude/orchestrator-models.local.json` in the selected project. No file means all roles inherit. No API keys, provider credentials, endpoint settings, or global model configuration are written. Installation alone does not change any model. Existing valid choices are reused; an explicit task instruction can override a choice for that task without rewriting the file.
+The form uses a model catalog only when the host exposes one. Otherwise it says so and accepts an exact ID/alias once; it does not invent gateway mappings. `inherit` follows the actual current main model. A saved choice is not proof of availability or execution: main-session switching still uses the host picker, and workers use supported selectors verified on necessary work. No probes, credential edits, provider changes, or automatic paid requests.
 
-Saving a choice is different from applying it. Main-session switching uses the host's model controls and may require a manual picker action. Delegated choices are passed through a supported launch parameter; stock Claude Code's Agent parameter accepts aliases, while other hosts may accept different selectors. The skill reports unsupported bindings or substitutions and never pretends that an arbitrary model ID is available. It does not rewrite Producer, copy it into new model-pinned agents, or change gateway routing to work around host restrictions.
+The native panel requires mods to be enabled. Without them, the conversational skill and project-file helper remain, but cannot read native global defaults; this limitation must be disclosed. Details: [interface and persistence](plugins/orchestrator/skills/models/references/interface.md), [binding rules](plugins/orchestrator/skills/models/references/routing.md).
 
-The role table distinguishes requested choices from applied/observed models, choices available for the next launch, and pending/unverified selections. Actual runtime metadata is checked on the next necessary delegation, not through paid test tasks. Configuring a review model does not force a review agent or duplicate tests.
-
-The preference format and host-specific limitations are documented in [model routing](plugins/orchestrator/skills/models/references/routing.md). An optional read-only Python helper validates and displays preferences; it does not call providers or switch models. Python is not required to use the conversational configuration skill.
+Configuration clicks cost no model calls. A small effective-preferences note is included in the next normal user-requested turn and after changes, so ordinary context usage is not zero. Already-running work is not restarted.
 
 ## Project instructions
 
@@ -83,9 +79,17 @@ Maintainers should increase `plugins/orchestrator/.claude-plugin/plugin.json`'s 
 
 ## Contents and validation
 
-The package contains the output style, a model-selection skill, a read-only preference helper, and its offline tests. There are no credentials, bundled user model selections, provider configurations, hooks, MCP servers, or project/session logs. Instructions guide model behavior; they do not mechanically enforce every rule. Model availability and switching remain host capabilities. Process-tree supervision is supplied by the companion executor and only applies to commands launched through its helper.
+The package contains orchestration instructions, the model-selection skill and native settings mod, a read-only project-file helper, and offline tests. No user choices, credentials, provider configurations, or session logs are bundled. The mod reads its own store and the project's optional preference file; it writes only on Save, performs no network requests, and does not call a model. Binding and availability remain host capabilities.
 
-The preference helper uses Python 3.10+ and the standard library. From this checkout:
+Run the native form/storage checks without sign-in or paid model calls:
+
+```sh
+claude plugin test ./plugins/orchestrator
+```
+
+They cover global reuse, project priority, cancel/save, stale drafts, malformed settings, native surfaces, command interception, and changed-preference context. They do not establish a provider's actual worker model.
+
+The project-file helper does not read the native global store. It uses Python 3.10+ and the standard library. From this checkout:
 
 ```sh
 python -B -m unittest discover -s tests -p test_model_preferences.py -v

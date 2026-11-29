@@ -5,14 +5,17 @@ description: Configure or inspect model choices for main work, implementation, r
 
 # Choose models by role
 
-Run `/orchestrator:models` or an equivalent request in the main conversation. Read [format and binding
-rules](references/routing.md) before saving/applying choices. This configures Orchestrator, not Producer or
-provider routing.
+The native **Models** button and empty `/orchestrator:models` open a form without a model request. It saves
+global defaults for all projects; project overrides are optional. See [native settings](references/interface.md).
+This skill handles conversational requests and hosts without mods. Read [binding rules](references/routing.md)
+before applying choices. Configure Orchestrator, not Producer or provider routing.
 
 ## Discover and choose
 
-Identify the project root and read `.claude/orchestrator-models.local.json`. No file means inheritance without
-an unsolicited interview. Status/read-only requests do not authorize edits.
+Reuse effective choices supplied in Orchestrator's context: explicit task choice, then the project file
+`.claude/orchestrator-models.local.json`, then globals, then inheritance. Do not repeat setup in new chats or
+projects. Without native mods, globals are unavailable; do not claim they are empty or invent them.
+Status/read-only requests do not authorize edits.
 
 Use current host picker/catalog metadata and launch schemas. Distinguish main-session choices from agent
 selectors; remembered names, installed providers, and model self-reports prove no availability. Do not inspect
@@ -30,11 +33,12 @@ without a vendor list or assumptions about quality/cost.
 
 ## Save and apply
 
-An explicit configuration request authorizes only the project-local preference file. Validate before
-replacement, preserve unrelated files, and disclose malformed existing data without printing sensitive values
-or silently resetting choices. Recover only owner-confirmed choices. Store no credentials, endpoints, account
-details, costs, or global settings. The optional standard-library helper validates/displays preferences; no
-Python installation is required.
+Global defaults are saved through the native panel in the plugin's persistent store, not host settings.
+Default the panel to all projects; never save a project exception unless requested. For an explicit
+conversational project override, validate before replacing its file. Preserve unrelated files and disclose
+malformed data without printing sensitive values or silently resetting it. Store selectors only: no
+credentials, endpoints, provider settings, or rules in project Markdown. The Python helper inspects only a
+project file, not the native global store; do not claim it displays effective global choices.
 
 Apply through the host per the reference. Writing JSON or instructions cannot switch the model serving this
 conversation. Keep a needed picker/new-session action pending; pass worker overrides only through supported
