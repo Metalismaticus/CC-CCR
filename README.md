@@ -1,8 +1,10 @@
 # CC-CCR
 
-Claude Code marketplace for **Orchestrator** (`orchestrator`), a main-session workflow for development projects. Version: **0.5.0**. Producer remains compatible without any changes to that plugin.
+Claude Code marketplace for **Orchestrator** (`orchestrator`), a main-session workflow for development projects. Version: **0.5.1**. Existing Producer installations remain compatible.
 
 The plugin keeps small changes in the main session, delegates when useful, assigns one verification owner, and prevents repeated full test runs and unproductive retry loops. It does not impose a universal task deadline. It contains instructions, not a model router or API proxy.
+
+Version 0.5.1 shortens the always-applied output style and the model-selection skill/reference, retaining role choices, runtime binding checks, cumulative limits, and project acceptance requirements. Setup and helper details are read when relevant rather than duplicated in the style. The preference schema and executable helper are unchanged.
 
 ## Install
 

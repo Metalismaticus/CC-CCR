@@ -2,7 +2,7 @@
 
 ## Project-local format
 
-Store only the four choices at `.claude/orchestrator-models.local.json` under the active project root:
+Store `.claude/orchestrator-models.local.json` under the active project root:
 
 ```json
 {
@@ -16,20 +16,22 @@ Store only the four choices at `.claude/orchestrator-models.local.json` under th
 }
 ```
 
-All four roles are required. Values are either `inherit` or an exact model selector accepted by the relevant host mechanism. Selectors must be nonempty strings of at most 512 characters without surrounding whitespace or control characters; provider-qualified names, punctuation, and deployment identifiers are allowed. Use IDs, not display labels; internal spaces are accepted only if they belong to the host's actual ID. The file has no credential, endpoint, fallback, provider-routing, or effort fields. Leave those in the owner's existing host configuration.
+All four roles are required. Selectors are `inherit` or exact host IDs: nonempty strings up to 512 characters,
+without surrounding whitespace/control characters. Provider-qualified names, punctuation, and deployment IDs
+are allowed; internal spaces only when part of the actual ID. Display labels are not IDs. No credentials,
+endpoint, fallback, provider-routing, or effort fields.
 
-- `main`: model for the main conversation and its direct work. `inherit` keeps the host's currently selected main model.
-- `implementation`: a delegated implementation task, normally `producer:producer`.
-- `research`: necessary delegated discovery or analysis, with the task's existing read-only boundary.
-- `review`: a review that is actually justified or requested; this setting does not create a mandatory second review or test phase.
+`main` covers direct main-session work; the other roles cover warranted delegated implementation, research,
+and review. They do not mandate agents. One model everywhere means the same value in all four fields. Worker
+`inherit` follows the **actual current main model**, not a pending requested main choice.
 
-For one model everywhere, write the same selector into all four values. There is no separate mode that can hide stale role overrides. Worker `inherit` follows the **actual current main model**, not an unapplied requested `main` value. Read the file at session initialization or before the first relevant delegation, then reuse it unless it changes or the owner overrides a choice. A turn-specific owner instruction takes precedence for that assignment; persist it only when asked to change the saved preference. Host/organization restrictions always constrain what can run.
+Read at initialization/before relevant delegation; reuse until changed. A task instruction overrides its role
+choice temporarily unless saving is requested. No file means inheritance; invalid data is an error, not
+permission to reset or substitute. Host/organization restrictions still apply.
 
-No file means all roles inherit. An invalid existing file is a configuration error, not permission to fall back silently. Report the affected choice and preserve independently executable work; never invent a replacement model or reset attempt counts during a model change.
+## Optional read-only helper
 
-## Deterministic local inspection
-
-From an Orchestrator checkout, for a configuration in the current project:
+From an Orchestrator checkout:
 
 ```sh
 python plugins/orchestrator/scripts/model_preferences.py show
@@ -37,19 +39,36 @@ python plugins/orchestrator/scripts/model_preferences.py select --role implement
 python plugins/orchestrator/scripts/model_preferences.py validate --config .claude/orchestrator-models.local.json
 ```
 
-From an installed plugin, resolve the script from that plugin's root and pass the actual project-local file with `--config`. Never interpret the installed cache as the project root. `show` and `select` use explicit defaults if the file is missing; `validate` requires an existing file. The helper is read-only, makes no network requests, and does not discover models or apply a switch. Every result says runtime application is unverified.
+For an installed copy, resolve the script from the plugin root and pass the actual project file with
+`--config`, never the cache as project root. `show`/`select` default on a missing file; `validate` requires
+one. The helper neither discovers nor switches models, contacts providers, or writes files; runtime
+application remains unverified.
 
-## Bind to capabilities that actually exist
+## Bind through the host
 
-1. Read the desired role choice and inspect the relevant host's selection capability. Keep **requested choice**, **launch selector**, and **observed runtime model** separate. A provider may expose an alias whose backing model changes; do not claim a pinned backend version from an alias alone.
-2. For the main role, use an exposed host control if available and authorized by the owner's model choice. Otherwise ask the owner to select the model through the host and keep it pending. Do not execute a chat slash command as a shell command or claim that editing these preferences changes the current inference request. Prefer session/project scope; do not silently change a global default.
-3. For a worker, use the launch tool's supported per-invocation override. Do not pass an arbitrary full ID into a parameter restricted to aliases. If an existing supported host mapping can bind the requested model, use it only when its target is established; do not relabel a different model as the requested one. If this host cannot bind that choice without changing another plugin or provider settings, report it pending/unsupported and request a usable selector. Do not modify Producer, global environment variables, or managed model restrictions.
-4. An inherited worker may omit an override only when its definition and host behavior actually inherit the main model. A built-in research/review agent can have its own default; inspect that rather than assuming. A direct check performed in the main conversation runs on the main model and is not a separate worker using the review preference.
-5. Check host-reported startup/task metadata on the next real invocation. If a forced setting, allowlist, capacity fallback, or gateway substitutes another model, report the mismatch and do not label the requested choice applied. Hold only work whose explicit model constraint cannot be met; continue independent authorized work. Do not cycle through alternative providers or more expensive models without an existing owner choice.
-6. Keep a compact requested/observed model note with a delegation's existing evidence when relevant. Do not create a telemetry service, duplicate log pipeline, benchmark matrix, or extra agent to track it. A model change never erases retry history or invalidates already applicable test evidence by itself.
+1. Separate **requested choice**, **launch selector**, and **observed model**. An alias alone cannot establish
+   a pinned backend version.
+2. Apply the main choice through supported host controls; if owner picker action is needed, keep it pending.
+   Do not execute chat slash commands in a shell, claim a preference edit changed inference, or silently alter
+   global defaults.
+3. For workers, use a supported per-invocation selector. Do not pass full IDs to alias-only parameters. An
+   existing host mapping is usable only with an established target; otherwise request a usable selector and
+   mark the binding pending/unsupported. Do not edit Producer, global environment, provider routes, or managed
+   restrictions to force it.
+4. Omit overrides for `inherit` only when definition and host behavior actually inherit. Built-in roles may
+   have their own defaults. Main-session review uses the main model, not the worker review preference.
+5. Check host startup/task metadata on the next necessary launch. Forced settings, allowlists, capacity
+   fallback, or gateways may substitute models: report mismatches, hold only explicitly constrained work, and
+   continue independent authorized work. Do not cycle providers or launch paid probes without a request.
+6. Retain a compact requested/observed note in existing evidence when useful. No telemetry pipeline, benchmark
+   matrix, extra agents, retry resets, or invalidation of otherwise matching tests merely for a model change.
 
-## Claude Code reference behavior
+## Claude Code
 
-In stock Claude Code, the main model is controlled by its model picker/session controls. The documented Agent tool override accepts aliases, while a subagent definition can support a full model ID. The installed Producer intentionally has `model: inherit`; a supported invocation override can select another model without editing it. Host overrides or policy can affect the actual result. A custom host or gateway may expose different selector forms, so inspect its actual tool schema and model metadata instead of hard-coding the stock aliases into this plugin.
+Stock Claude Code's Agent override accepts aliases; subagent definitions can support full model IDs. Producer
+has `model: inherit`, so a supported invocation override can select another model without editing it. Inspect
+the actual host schema and policy rather than hard-coding aliases; custom hosts/gateways may differ.
 
-References: [main model configuration](https://code.claude.com/docs/en/model-config), [subagent selection and precedence](https://code.claude.com/docs/en/sub-agents#choose-a-model). These document host behavior; this preference file is an Orchestrator convention, not a built-in Claude Code setting.
+References: [main model controls](https://code.claude.com/docs/en/model-config), [subagent
+selection](https://code.claude.com/docs/en/sub-agents#choose-a-model). The preference file is an Orchestrator
+convention, not a built-in Claude Code setting.
