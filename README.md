@@ -1,10 +1,8 @@
 # CC-CCR
 
-Claude Code marketplace for **Orchestrator** (`orchestrator`), a main-session workflow for development projects. Version: **0.7.3**. Existing Producer installations remain compatible.
+Claude Code marketplace for **Orchestrator** (`orchestrator`), a main-session workflow for development projects. Version: **0.7.4**. Existing Producer installations remain compatible.
 
-Version 0.7.3 adds project-local defaults for all projects: `build/` for owner deliverables and `.tmp/<unique-item-id>/` for disposable task files. Existing project paths take priority. The agent cleans obsolete owned files after each completed work item without a reminder, retaining required evidence and active caches. These instructions do not install a background janitor.
-
-Version 0.7.2 includes the owner's established local build delivery in runnable-task acceptance: check the candidate, update the owner destination, verify that installed build, and clean obsolete task-owned scratch files after retaining evidence. Mandatory failures leave delivery explicitly pending and preserve the previous working build. This is agent workflow guidance, not a background cleanup service; project-specific paths stay in project documentation.
+Version 0.7.4 keeps Orchestrator focused on assignment, coordination and completion ownership. Artifact paths, delivery procedures and temporary-file cleanup belong to Producer (0.5.5+) and applicable project requirements; the duplicated delivery policy from 0.7.2–0.7.3 has been removed. Direct work loads relevant executor guidance only when needed. Model routing is unchanged.
 
 The plugin keeps small changes in the main session, delegates when useful, assigns one verification owner, and prevents repeated full test runs and unproductive retry loops. It does not impose a universal task deadline. Its native mod applies model preferences through the host and existing CCR installation; it is not an API proxy.
 
