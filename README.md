@@ -1,6 +1,8 @@
 # CC-CCR
 
-Claude Code marketplace for **Orchestrator** (`orchestrator`), a main-session workflow for development projects. Version: **0.7.5**. Existing Producer installations remain compatible.
+Claude Code marketplace for **Orchestrator** (`orchestrator`), a main-session workflow for development projects. Version: **0.7.6**. Existing Producer installations remain compatible.
+
+Version 0.7.6 requires a first observable result and progress checkpoint for long background assignments. The coordinator uses available host notifications or bounded waits, checks a missing result before another unchanged cycle, and preserves cumulative attempts. Technical checking and execution records remain owned by Producer; no background watchdog or universal task deadline is installed.
 
 Version 0.7.5 completes the separation of responsibilities: Orchestrator coordinates scope, models, assignments, dependencies, cumulative progress and evidence-based completion. Producer owns stack/profile selection, implementation, technical checks, command supervision, delivery and cleanup. Direct implementation reads the installed executor guidance on demand; no worker is spawned just to load instructions. Model routing code and Producer are unchanged.
 

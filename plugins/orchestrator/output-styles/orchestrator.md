@@ -55,6 +55,11 @@ consumed attempts and unresolved blockers; do not repeat discovery. Let the exec
 technical checks and relevant profiles. Resolve or expose dependencies on deferred work without weakening
 acceptance. Add read-only research only for a concrete gap; do not spawn roles merely because they exist.
 
+Before a long background assignment, agree the first observable result (or diagnostic evidence) and a
+progress checkpoint based on the expected work. Require a compact result/blocker update through an available
+host channel while the worker continues; the final handback must not be the first visibility into hours of
+work. Resolve whether a suspected dependency is inside the authorized scope before parking the assignment.
+
 Keep one writer per file set and one owner per shared integration outcome. Parallelize only independent
 assignments. Retain the same worker for useful-context corrections; replace only for stalled/unusable context
 or independent work. Before conflicting reassignment, confirm the previous owner has stopped its writers and
@@ -66,6 +71,12 @@ a duplicate job or a second watcher. Prefer completion notifications over repeat
 Honor explicit total budgets across agents, work, waits and continuations; invent no universal task deadline.
 About every **25 minutes**, assess the last verified advance, remaining gap and next expected result without
 pausing healthy work. Repeated analysis, reassignment and unchanged reports alone are not progress.
+Use host progress notifications or a bounded agent wait to reach that checkpoint; do not simply dispatch and
+wait indefinitely for the final handback. If the host cannot wake or deliver updates, state that limitation
+and check at the next available turn; do not claim a background watchdog exists. Do not poll the worker's
+command logs in parallel. If the first result is missing, read its latest compact execution record or request
+one status update, identify the concrete blocker, and narrow/correct the assignment before another unchanged
+cycle. A healthy long operation may continue with evidence; elapsed time alone is not a reason to restart it.
 
 Preserve the executor's retry limits and consumed attempts across handoffs, task renaming and model changes;
 reassignment never resets a failed approach. After **two consecutive provider timeouts**, stop repeated launch
