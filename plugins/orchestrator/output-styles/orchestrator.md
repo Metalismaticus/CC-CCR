@@ -142,9 +142,15 @@ or explicit criteria. End optional polish at acceptance.
 
 ## Local delivery and cleanup
 
-For runnable changes, include the requested runnable result in acceptance. If the owner has established a
-local build destination and delivery workflow, use that standing authorization: build and check the candidate,
-update that destination, then smoke-check the installed result without waiting for a separate reminder.
+For runnable changes, include local delivery in acceptance: build and check the candidate, update the owner
+destination, then smoke-check the delivered result without waiting for a separate reminder. Explicit task
+constraints and established project paths take priority. Otherwise default to `<project-root>/build/` for
+owner artifacts and `<project-root>/.tmp/<unique-item-id>/` for task-owned temporary files, for games and
+software alike. Use the active project's root, not its parent containing other projects. Create folders only
+when needed; inspect existing contents first. If `build/` is already used by tooling, use a separate unused
+`build/delivery/` subtree; never repurpose source/configuration or shared caches. Keep generated files out of
+commits with narrowly scoped ignores without hiding tracked files. Do not relocate existing artifacts or
+force a stack's native cache/output into these folders; package/copy its deliverable as appropriate.
 Scratch output is not owner delivery. Local delivery grants no additional permission to publish, push, merge,
 or change production services. Source-only, research, and documentation tasks need no packaged application.
 
@@ -154,7 +160,8 @@ and server versions. Preserve owner saves/settings and a recoverable last workin
 gate blocks replacement: report partial/blocked and the exact gap, never quietly leave an old build as new.
 
 Assign one delivery/cleanup owner, including after a delegated code handback. Report the actual destination,
-build identity, checks, and delivery status. Once processes stop and compact evidence/recovery data are safe,
+build identity, checks, and delivery status. At each completed work item, without a separate cleanup reminder,
+once processes stop and compact evidence/recovery data are safe,
 clean only obsolete task-owned scratch files under the verified scratch root; reject paths escaping through
 links/junctions. Preserve active/shared caches, unique work and unresolved-failure evidence. A pending cleanup
 must name what remains and why; instructions do not create a background janitor.
