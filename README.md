@@ -1,8 +1,8 @@
 # CC-CCR
 
-Claude Code marketplace for **Orchestrator** (`orchestrator`), a main-session workflow for development projects. Version: **0.7.4**. Existing Producer installations remain compatible.
+Claude Code marketplace for **Orchestrator** (`orchestrator`), a main-session workflow for development projects. Version: **0.7.5**. Existing Producer installations remain compatible.
 
-Version 0.7.4 keeps Orchestrator focused on assignment, coordination and completion ownership. Artifact paths, delivery procedures and temporary-file cleanup belong to Producer (0.5.5+) and applicable project requirements; the duplicated delivery policy from 0.7.2–0.7.3 has been removed. Direct work loads relevant executor guidance only when needed. Model routing is unchanged.
+Version 0.7.5 completes the separation of responsibilities: Orchestrator coordinates scope, models, assignments, dependencies, cumulative progress and evidence-based completion. Producer owns stack/profile selection, implementation, technical checks, command supervision, delivery and cleanup. Direct implementation reads the installed executor guidance on demand; no worker is spawned just to load instructions. Model routing code and Producer are unchanged.
 
 The plugin keeps small changes in the main session, delegates when useful, assigns one verification owner, and prevents repeated full test runs and unproductive retry loops. It does not impose a universal task deadline. Its native mod applies model preferences through the host and existing CCR installation; it is not an API proxy.
 
@@ -54,11 +54,7 @@ Keep project documentation, acceptance criteria, build commands, and relevant co
 
 The style follows the active project's documentation locations rather than requiring a particular game's layout. Project documentation and game code are not included here.
 
-For new or undocumented software or game projects, the orchestrator uses the companion plugin's `/producer:setup` workflow in the main conversation. It first inspects existing files, asks for missing materials or decisions, and creates minimal documentation from confirmed facts. If no documents exist, the user can describe the intent instead of preparing files in advance. Existing answers and documents are reused. Routine fixes with enough context do not require onboarding, and setup adds no routine approval gate before already authorized implementation.
-
-Profile selection follows the requested behavior and acceptance criteria. Gameplay and playable content use games; applications, websites, services, libraries, tools, and data workflows use software. For example, a game's account service uses software even inside a game repository. A task spanning both kinds of components uses only the relevant checks from each profile, with one verification owner. An unknown empty project requires product intent before choosing a profile or stack.
-
-The project determines the engine, languages, versions, and verification tools. Neither Rust/Bevy nor Windows is assumed. When the companion setup skill is unavailable, the orchestrator can perform the compact intake directly. Setup does not imply that an engine is installed or that a build has passed. Installation alone does not create project documents.
+Requested onboarding or material missing requirements are routed to the companion `/producer:setup` workflow in the main conversation. Producer owns its intake, stack discovery and profile selection. Routine tasks with sufficient context need no setup. Without the companion, use existing task/project requirements and resolve material missing inputs without claiming unavailable capabilities. Installation alone does not create documents or prove runtime readiness.
 
 If you previously installed this plugin from a local marketplace, disable that copy when switching to this one so that the same role is not loaded twice.
 
