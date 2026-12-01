@@ -1,12 +1,14 @@
 # CC-CCR
 
-Claude Code marketplace for **Orchestrator** (`orchestrator`), a main-session workflow for development projects. Version: **0.7.6**. Existing Producer installations remain compatible.
+Claude Code marketplace for **Orchestrator** (`orchestrator`), optional coordination of assignments and models. Version: **0.7.7**. Existing Producer installations remain compatible.
+
+Version 0.7.7 removes the remaining development-policy duplication and the coordinator's responsibility for loading Producer in direct work. Orchestrator owns assignments, routing, dependencies and aggregate progress. Producer 0.5.8 provides its own main-session development skill and remains usable with Orchestrator disabled. Development policy is edited only in Producer; model UI and routing code are unchanged.
 
 Version 0.7.6 requires a first observable result and progress checkpoint for long background assignments. The coordinator uses available host notifications or bounded waits, checks a missing result before another unchanged cycle, and preserves cumulative attempts. Technical checking and execution records remain owned by Producer; no background watchdog or universal task deadline is installed.
 
-Version 0.7.5 completes the separation of responsibilities: Orchestrator coordinates scope, models, assignments, dependencies, cumulative progress and evidence-based completion. Producer owns stack/profile selection, implementation, technical checks, command supervision, delivery and cleanup. Direct implementation reads the installed executor guidance on demand; no worker is spawned just to load instructions. Model routing code and Producer are unchanged.
+Version 0.7.5 introduced the initial separation of coordination and execution. Version 0.7.7 supersedes its direct-work loading instructions and duplicated completion/progress rules.
 
-The plugin keeps small changes in the main session, delegates when useful, assigns one verification owner, and prevents repeated full test runs and unproductive retry loops. It does not impose a universal task deadline. Its native mod applies model preferences through the host and existing CCR installation; it is not an API proxy.
+The plugin keeps small tasks in the main session, delegates when useful, and tracks ownership and dependencies. Executors define their technical procedures and acceptance gates; Orchestrator preserves them across handoffs. It does not impose a universal task deadline. Its native mod applies model preferences through the host and existing CCR installation; it is not an API proxy.
 
 Version 0.7.0 adds friendly names from the active **CCR** model list and applies exact routes to newly launched workers. The native **Models** panel saves shared defaults without calling a model. Existing project overrides keep priority. The companion Producer is unchanged.
 
@@ -56,7 +58,7 @@ Keep project documentation, acceptance criteria, build commands, and relevant co
 
 The style follows the active project's documentation locations rather than requiring a particular game's layout. Project documentation and game code are not included here.
 
-Requested onboarding or material missing requirements are routed to the companion `/producer:setup` workflow in the main conversation. Producer owns its intake, stack discovery and profile selection. Routine tasks with sufficient context need no setup. Without the companion, use existing task/project requirements and resolve material missing inputs without claiming unavailable capabilities. Installation alone does not create documents or prove runtime readiness.
+Producer owns onboarding, stack discovery, development, verification and delivery. Its `/producer:develop` and `/producer:setup` skills are discoverable independently of Orchestrator. Disable Orchestrator to remove its coordination policy and model UI/routing while leaving Producer available; the host's current model and ordinary controls still apply. Neither plugin copies its policy into project documentation.
 
 If you previously installed this plugin from a local marketplace, disable that copy when switching to this one so that the same role is not loaded twice.
 

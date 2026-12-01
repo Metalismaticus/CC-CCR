@@ -6,7 +6,7 @@
     {
       "name": "orchestrator",
       "source": "./plugins/orchestrator",
-      "description": "Configurable models by role, software/game task routing, and proportionate verification"
+      "description": "Configurable models by role, task assignments, dependencies and aggregate progress"
     }
   ]
 }
